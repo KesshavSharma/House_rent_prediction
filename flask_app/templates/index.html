@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>House Rent Predictor - Flask</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        .form-container {
+            padding: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+        button {
+            width: 100%;
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        button:hover {
+            transform: translateY(-2px);
+        }
+        .result {
+            margin-top: 25px;
+            padding: 20px;
+            background: #e8f5e8;
+            border-radius: 8px;
+            border-left: 5px solid #27ae60;
+        }
+        .result h3 {
+            color: #27ae60;
+            margin-bottom: 10px;
+        }
+        .prediction-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .feature-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        @media (max-width: 480px) {
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏠 House Rent Predictor</h1>
+            <p>Predict monthly rent using Machine Learning</p>
+        </div>
+        
+        <div class="form-container">
+            <form action="/predict" method="POST">
+                <div class="feature-grid">
+                    <div class="form-group">
+                        <label for="area_sqft">📍 Area (sqft)</label>
+                        <input type="number" id="area_sqft" name="area_sqft" 
+                               value="{{ area_sqft if area_sqft else 900 }}" 
+                               min="100" max="5000" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="distance_km">🚗 Distance from City Center (km)</label>
+                        <input type="number" step="0.1" id="distance_km" name="distance_km" 
+                               value="{{ distance_km if distance_km else 2 }}" 
+                               min="0.1" max="50" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="bedrooms">🛏️ Bedrooms</label>
+                        <select id="bedrooms" name="bedrooms">
+                            <option value="1" {% if bedrooms == 1 %}selected{% endif %}>1 Bedroom</option>
+                            <option value="2" {% if bedrooms == 2 %}selected{% endif %}>2 Bedrooms</option>
+                            <option value="3" {% if bedrooms == 3 %}selected{% endif %}>3 Bedrooms</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="bathrooms">🚿 Bathrooms</label>
+                        <select id="bathrooms" name="bathrooms">
+                            <option value="1" {% if bathrooms == 1 %}selected{% endif %}>1 Bathroom</option>
+                            <option value="2" {% if bathrooms == 2 %}selected{% endif %}>2 Bathrooms</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="furnished">🛋️ Furnished</label>
+                    <select id="furnished" name="furnished">
+                        <option value="1" {% if furnished == 1 %}selected{% endif %}>Yes</option>
+                        <option value="0" {% if furnished == 0 %}selected{% endif %}>No</option>
+                    </select>
+                </div>
+                
+                <button type="submit">Predict Rent 🚀</button>
+            </form>
+            
+            {% if prediction_text %}
+            <div class="result">
+                <h3>🎯 Prediction Result</h3>
+                <div class="prediction-value">{{ prediction_text }}</div>
+                <p style="margin-top: 10px; color: #666;">
+                    Based on your inputs: {{ area_sqft }} sqft, {{ distance_km }} km from city center, 
+                    {{ 'Furnished' if furnished == 1 else 'Unfurnished' }}, 
+                    {{ bedrooms }} bedroom(s), {{ bathrooms }} bathroom(s)
+                </p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>
